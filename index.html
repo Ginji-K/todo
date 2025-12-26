@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 0.1em;
+        }
+
+        .input-section {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-row:last-child {
+            margin-bottom: 0;
+        }
+
+        #todo-input {
+            flex: 1;
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.3s;
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        #todo-input:focus {
+            border-color: #888;
+        }
+
+        #due-date {
+            padding: 12px 15px;
+            font-size: 14px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+            background: #1a1a1a;
+            color: #fff;
+            color-scheme: dark;
+        }
+
+        #due-date:focus {
+            border-color: #888;
+        }
+
+        #tag-input {
+            width: 150px;
+            padding: 12px 15px;
+            font-size: 14px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            outline: none;
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        #tag-input:focus {
+            border-color: #888;
+        }
+
+        #add-btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            background: #fff;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        #add-btn:hover {
+            background: #ddd;
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            background: transparent;
+            color: #888;
+            border: 1px solid #444;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: #666;
+            color: #aaa;
+        }
+
+        .filter-btn.active {
+            background: #fff;
+            color: #1a1a1a;
+            border-color: #fff;
+        }
+
+        .tag-filters {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tag-filter {
+            padding: 5px 12px;
+            background: transparent;
+            color: #666;
+            border: 1px solid #333;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .tag-filter:hover {
+            border-color: #555;
+            color: #888;
+        }
+
+        .tag-filter.active {
+            background: #444;
+            color: #fff;
+            border-color: #444;
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            background: #2a2a2a;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 4px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            border: 1px solid #333;
+            animation: slideIn 0.3s ease;
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+
+        .todo-item:active {
+            cursor: grabbing;
+        }
+
+        .todo-item.dragging {
+            opacity: 0.5;
+            transform: scale(1.02);
+        }
+
+        .todo-item.drag-over {
+            border: 2px dashed #666;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: #555;
+        }
+
+        .todo-item.completed .todo-due {
+            color: #444;
+        }
+
+        .todo-item.overdue:not(.completed) .todo-due {
+            color: #999;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .todo-checkbox {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #888;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .todo-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .todo-text {
+            font-size: 16px;
+            word-break: break-word;
+            margin-bottom: 5px;
+            color: #eee;
+        }
+
+        .todo-text.editing {
+            display: none;
+        }
+
+        .todo-edit-input {
+            width: 100%;
+            padding: 8px;
+            font-size: 16px;
+            border: 1px solid #666;
+            border-radius: 4px;
+            outline: none;
+            margin-bottom: 5px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        .todo-meta {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .todo-due {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .todo-tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            background: #444;
+            color: #ccc;
+            border-radius: 4px;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .action-btn {
+            background: #333;
+            color: #888;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .edit-btn:hover {
+            background: #555;
+            color: #fff;
+        }
+
+        .delete-btn {
+            background: #333;
+            color: #888;
+        }
+
+        .delete-btn:hover {
+            background: #555;
+            color: #fff;
+        }
+
+        .save-btn {
+            background: #444;
+            color: #aaa;
+        }
+
+        .save-btn:hover {
+            background: #666;
+            color: #fff;
+        }
+
+        .cancel-btn:hover {
+            background: #555;
+            color: #fff;
+        }
+
+        .drag-handle {
+            color: #555;
+            cursor: grab;
+            font-size: 16px;
+            padding: 0 5px;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .stats {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #555;
+            padding: 40px;
+            font-size: 18px;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #555;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>TODO App</h1>
+
+        <div class="input-section">
+            <div class="input-row">
+                <input type="text" id="todo-input" placeholder="新しいタスクを入力...">
+                <button id="add-btn">追加</button>
+            </div>
+            <div class="input-row">
+                <input type="date" id="due-date" title="期限日">
+                <input type="text" id="tag-input" placeholder="タグ (例: 仕事)">
+            </div>
+            <div class="input-hint">ドラッグ&ドロップで並び替えできます</div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">すべて</button>
+            <button class="filter-btn" data-filter="active">未完了</button>
+            <button class="filter-btn" data-filter="completed">完了</button>
+        </div>
+
+        <div class="tag-filters" id="tag-filters"></div>
+
+        <ul class="todo-list" id="todo-list"></ul>
+
+        <div class="stats" id="stats"></div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const todoInput = document.getElementById('todo-input');
+        const dueDateInput = document.getElementById('due-date');
+        const tagInput = document.getElementById('tag-input');
+        const addBtn = document.getElementById('add-btn');
+        const todoList = document.getElementById('todo-list');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const tagFilters = document.getElementById('tag-filters');
+        const stats = document.getElementById('stats');
+
+        // State
+        let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        let currentFilter = 'all';
+        let currentTag = 'all';
+        let editingId = null;
+        let draggedItem = null;
+
+        // Save to localStorage
+        function saveTodos() {
+            localStorage.setItem('todos', JSON.stringify(todos));
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Get all unique tags
+        function getAllTags() {
+            const tags = new Set();
+            todos.forEach(todo => {
+                if (todo.tag) tags.add(todo.tag);
+            });
+            return Array.from(tags).sort();
+        }
+
+        // Format date for display
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return `${month}/${day}`;
+        }
+
+        // Check if date is overdue
+        function isOverdue(dateStr) {
+            if (!dateStr) return false;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dueDate = new Date(dateStr);
+            return dueDate < today;
+        }
+
+        // Add new todo
+        function addTodo() {
+            const text = todoInput.value.trim();
+            if (!text) return;
+
+            const todo = {
+                id: generateId(),
+                text: text,
+                completed: false,
+                dueDate: dueDateInput.value || null,
+                tag: tagInput.value.trim() || null,
+                createdAt: new Date().toISOString()
+            };
+
+            todos.unshift(todo);
+            saveTodos();
+            todoInput.value = '';
+            dueDateInput.value = '';
+            tagInput.value = '';
+            render();
+        }
+
+        // Toggle todo completion
+        function toggleTodo(id) {
+            todos = todos.map(todo =>
+                todo.id === id ? { ...todo, completed: !todo.completed } : todo
+            );
+            saveTodos();
+            render();
+        }
+
+        // Delete todo
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            saveTodos();
+            render();
+        }
+
+        // Start editing
+        function startEdit(id) {
+            editingId = id;
+            render();
+        }
+
+        // Save edit
+        function saveEdit(id, newText) {
+            if (!newText.trim()) return;
+            todos = todos.map(todo =>
+                todo.id === id ? { ...todo, text: newText.trim() } : todo
+            );
+            editingId = null;
+            saveTodos();
+            render();
+        }
+
+        // Cancel edit
+        function cancelEdit() {
+            editingId = null;
+            render();
+        }
+
+        // Filter todos
+        function getFilteredTodos() {
+            let filtered = todos;
+
+            // Status filter
+            switch (currentFilter) {
+                case 'active':
+                    filtered = filtered.filter(todo => !todo.completed);
+                    break;
+                case 'completed':
+                    filtered = filtered.filter(todo => todo.completed);
+                    break;
+            }
+
+            // Tag filter
+            if (currentTag !== 'all') {
+                filtered = filtered.filter(todo => todo.tag === currentTag);
+            }
+
+            return filtered;
+        }
+
+        // Render tag filters
+        function renderTagFilters() {
+            const tags = getAllTags();
+            if (tags.length === 0) {
+                tagFilters.innerHTML = '';
+                return;
+            }
+
+            tagFilters.innerHTML = `
+                <button class="tag-filter ${currentTag === 'all' ? 'active' : ''}" data-tag="all">すべてのタグ</button>
+                ${tags.map(tag => `
+                    <button class="tag-filter ${currentTag === tag ? 'active' : ''}" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>
+                `).join('')}
+            `;
+        }
+
+        // Render todos
+        function render() {
+            renderTagFilters();
+            const filteredTodos = getFilteredTodos();
+
+            if (filteredTodos.length === 0) {
+                todoList.innerHTML = '<div class="empty-message">タスクがありません</div>';
+            } else {
+                todoList.innerHTML = filteredTodos.map(todo => {
+                    const isEditing = editingId === todo.id;
+                    const overdueClass = isOverdue(todo.dueDate) && !todo.completed ? 'overdue' : '';
+
+                    return `
+                        <li class="todo-item ${todo.completed ? 'completed' : ''} ${overdueClass}"
+                            data-id="${todo.id}" draggable="true">
+                            <span class="drag-handle">&#9776;</span>
+                            <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''}>
+                            <div class="todo-content">
+                                ${isEditing ? `
+                                    <input type="text" class="todo-edit-input" value="${escapeHtml(todo.text)}">
+                                ` : `
+                                    <div class="todo-text">${escapeHtml(todo.text)}</div>
+                                `}
+                                <div class="todo-meta">
+                                    ${todo.dueDate ? `<span class="todo-due">${formatDate(todo.dueDate)}</span>` : ''}
+                                    ${todo.tag ? `<span class="todo-tag">${escapeHtml(todo.tag)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="todo-actions">
+                                ${isEditing ? `
+                                    <button class="action-btn save-btn" title="保存">&#10003;</button>
+                                    <button class="action-btn cancel-btn" title="キャンセル">&#10005;</button>
+                                ` : `
+                                    <button class="action-btn edit-btn" title="編集">&#9998;</button>
+                                    <button class="action-btn delete-btn" title="削除">&times;</button>
+                                `}
+                            </div>
+                        </li>
+                    `;
+                }).join('');
+
+                // Focus edit input if editing
+                if (editingId) {
+                    const editInput = todoList.querySelector('.todo-edit-input');
+                    if (editInput) {
+                        editInput.focus();
+                        editInput.select();
+                    }
+                }
+            }
+
+            // Update stats
+            const totalCount = todos.length;
+            const completedCount = todos.filter(t => t.completed).length;
+            const activeCount = totalCount - completedCount;
+            stats.textContent = `${activeCount} 件の未完了タスク / 全 ${totalCount} 件`;
+
+            // Setup drag and drop
+            setupDragAndDrop();
+        }
+
+        // Setup drag and drop
+        function setupDragAndDrop() {
+            const items = todoList.querySelectorAll('.todo-item');
+
+            items.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+                item.addEventListener('dragover', handleDragOver);
+                item.addEventListener('dragenter', handleDragEnter);
+                item.addEventListener('dragleave', handleDragLeave);
+                item.addEventListener('drop', handleDrop);
+            });
+        }
+
+        function handleDragStart(e) {
+            draggedItem = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', this.dataset.id);
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+            document.querySelectorAll('.todo-item').forEach(item => {
+                item.classList.remove('drag-over');
+            });
+            draggedItem = null;
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            if (this !== draggedItem) {
+                this.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+
+            if (this === draggedItem) return;
+
+            const draggedId = e.dataTransfer.getData('text/plain');
+            const targetId = this.dataset.id;
+
+            const draggedIndex = todos.findIndex(t => t.id === draggedId);
+            const targetIndex = todos.findIndex(t => t.id === targetId);
+
+            if (draggedIndex === -1 || targetIndex === -1) return;
+
+            // Remove dragged item and insert at new position
+            const [draggedTodo] = todos.splice(draggedIndex, 1);
+            todos.splice(targetIndex, 0, draggedTodo);
+
+            saveTodos();
+            render();
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event Listeners
+        addBtn.addEventListener('click', addTodo);
+
+        todoInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTodo();
+        });
+
+        todoList.addEventListener('click', (e) => {
+            const todoItem = e.target.closest('.todo-item');
+            if (!todoItem) return;
+
+            const id = todoItem.dataset.id;
+
+            if (e.target.classList.contains('todo-checkbox')) {
+                toggleTodo(id);
+            } else if (e.target.classList.contains('delete-btn')) {
+                deleteTodo(id);
+            } else if (e.target.classList.contains('edit-btn')) {
+                startEdit(id);
+            } else if (e.target.classList.contains('save-btn')) {
+                const input = todoItem.querySelector('.todo-edit-input');
+                saveEdit(id, input.value);
+            } else if (e.target.classList.contains('cancel-btn')) {
+                cancelEdit();
+            }
+        });
+
+        todoList.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.target.classList.contains('todo-edit-input')) {
+                const todoItem = e.target.closest('.todo-item');
+                const id = todoItem.dataset.id;
+                saveEdit(id, e.target.value);
+            }
+        });
+
+        todoList.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && e.target.classList.contains('todo-edit-input')) {
+                cancelEdit();
+            }
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                render();
+            });
+        });
+
+        tagFilters.addEventListener('click', (e) => {
+            if (e.target.classList.contains('tag-filter')) {
+                document.querySelectorAll('.tag-filter').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentTag = e.target.dataset.tag;
+                render();
+            }
+        });
+
+        // Initial render
+        render();
+    </script>
+</body>
+</html>
